@@ -101,20 +101,26 @@ export default function Home(){
     const st=S.votes.filter(v=>v.id===d.id),n=st.length,lv=level(n),left=lv[1]?lv[1]-n:0,xl0=xl(S.xp),lo=(xl0-1)**2*40,hi=xl0**2*40,fl=flow(S.votes),q=quest(S),gl=glow(S.votes);
     const today=has(st,0),y=has(st,1),y2=has(st,2);
     body=<>
-      <div className="chips">{S.ids.map(i=><button key={i.id} className="chip" style={{"--h":i.h}} aria-pressed={i.id===d.id} onClick={()=>{setSel(i.id);setToast(null)}}>{i.name}</button>)}<button className="chip" onClick={()=>setAdding(true)}>+ Add</button></div>
-      <div className="hud"><span className="lvl">Lv {xl0}</span><div className="xp"><div className="bar"><b style={{width:(S.xp-lo)/(hi-lo)*100+"%"}}/></div><div className="mute" style={{fontSize:12}}>{S.xp} / {hi} XP</div></div><b>{fl?`🔥 ${fl} ${fl===1?"day":"days"}`:"🌱 Day 0"}</b><button className="chip" aria-label="Toggle sound" onClick={()=>commit({...S,mute:!S.mute})}>{S.mute?"🔇":"🔊"}</button></div>
-      <StarMap S={S} fresh={fresh}/>
-      <p className="mute" style={{margin:0}}>Map glow {Math.round(gl*100)}%{gl<.5?" · cast a vote to relight it":""}</p>
-      <h1 className="id-line" style={{marginTop:8}}>I am <i>{d.name}.</i></h1>
-      <p className="mute">{n} {n===1?"vote":"votes"} · {lv[0]}{lv[1]?<> · <span className={left<=2?"acc":""}>{left<=2?`Almost there: ${left} to go`:`${left} to go`}</span></>:""}</p>
-      <div className="bar"><b style={{width:(lv[1]?Math.min(100,n/lv[1]*100):100)+"%"}}/></div>
-      <div className="days" aria-label="Last 14 days">{Array.from({length:14},(_,i)=>{const k=13-i,t=st.filter(v=>dk(v.t)===ago(k)),c=t.some(v=>v.kind==="full")?1:t.length?.45:0;return <span key={i} style={c?{background:`hsl(${d.h} 75% var(--L))`,opacity:c}:{}}/>})}</div>
-      <div className={"quest"+(q.done?" done":"")}><span>{q.done?"✓ ":"Daily quest: "}{q.t}</span><b>{q.p}/{q.g} · +40 XP</b></div>
-      {n>0&&!today&&!y&&y2&&<div className="note">Yesterday was quiet. One tiny vote keeps your map glowing. Never miss twice.</div>}
-      {n>0&&!today&&!y&&!y2&&<div className="note">It’s been a few days. Your stars are still here. One tiny vote restarts the glow.</div>}
-      {toast&&toast.id===d.id&&<div className="toast"><p>{toast.text}</p><div className="mute" style={{marginBottom:10}}>+{toast.gain} XP{toast.qb?` · Quest done +${toast.qb}`:""}{toast.up?" · Level up!":""}{toast.nb.length?` · Badge: ${toast.nb.join(", ")}`:""}</div><div className="feel">{[["😐",1],["🙂",2],["🔥",3]].map(([e,i])=><button key={i} aria-label={"Felt "+e} onClick={()=>feel(i)}>{e}</button>)}</div></div>}
-      {d.cue&&<p className="mute" style={{marginTop:14}}>⏰ {d.cue}, I will…</p>}
-      <div className="vote"><button className="btn" onClick={e=>cast("tiny",e)}>Cast a tiny vote<small>{d.tiny}</small></button><button className="btn full" onClick={e=>cast("full",e)}>Cast a full vote<small>{d.full}</small></button></div>
+      <header className="hud"><div className="ring" style={{"--p":(S.xp-lo)/(hi-lo)*100+"%"}}><span>{xl0}</span></div><div className="xp"><b>Level {xl0}</b><div className="mute" style={{fontSize:12}}>{S.xp} / {hi} XP</div></div><span className="flowb">{fl?`🔥 ${fl}`:"🌱 0"}</span><button className="chip" aria-label="Toggle sound" onClick={()=>commit({...S,mute:!S.mute})}>{S.mute?"🔇":"🔊"}</button></header>
+      <div className="grid">
+        <section className="stage">
+          <div className="chips">{S.ids.map(i=><button key={i.id} className="chip" style={{"--h":i.h}} aria-pressed={i.id===d.id} onClick={()=>{setSel(i.id);setToast(null)}}>{i.name}</button>)}<button className="chip" onClick={()=>setAdding(true)}>+ Add</button></div>
+          <StarMap S={S} fresh={fresh}/>
+          <p className="mute glowline">Map glow {Math.round(gl*100)}%{gl<.5?" · cast a vote to relight it":""}</p>
+        </section>
+        <section className="panel">
+          <h1 className="id-line">I am <i>{d.name}.</i></h1>
+          <div className="tiles"><div className="tile"><b>{n}</b><span>votes</span></div><div className="tile"><b>{fl}</b><span>day flow</span></div><div className="tile"><b>{lv[0]}</b><span>stage</span></div></div>
+          {lv[1]&&<><div className="bar"><b style={{width:Math.min(100,n/lv[1]*100)+"%"}}/></div><p className="mute" style={{margin:"2px 0 0"}}><span className={left<=2?"acc":""}>{left<=2?`Almost there: ${left} to go`:`${left} votes to the next stage`}</span></p></>}
+          <div className="days" aria-label="Last 14 days">{Array.from({length:14},(_,i)=>{const k=13-i,t=st.filter(v=>dk(v.t)===ago(k)),c=t.some(v=>v.kind==="full")?1:t.length?.5:0;return <span key={i} style={c?{background:`hsl(${d.h} 90% 60%)`,opacity:c}:{}}/>})}</div>
+          <div className={"quest"+(q.done?" done":"")}><span>{q.done?"✓ ":"Daily quest: "}{q.t}</span><b>{q.p}/{q.g} · +40 XP</b></div>
+          {n>0&&!today&&!y&&y2&&<div className="note">Yesterday was quiet. One tiny vote keeps your map glowing. Never miss twice.</div>}
+          {n>0&&!today&&!y&&!y2&&<div className="note">It’s been a few days. Your stars are still here. One tiny vote restarts the glow.</div>}
+          {toast&&toast.id===d.id&&<div className="toast"><p>{toast.text}</p><div className="mute" style={{marginBottom:10}}>+{toast.gain} XP{toast.qb?` · Quest done +${toast.qb}`:""}{toast.up?" · Level up!":""}{toast.nb.length?` · Badge: ${toast.nb.join(", ")}`:""}</div><div className="feel">{[["😐",1],["🙂",2],["🔥",3]].map(([e,i])=><button key={i} aria-label={"Felt "+e} onClick={()=>feel(i)}>{e}</button>)}</div></div>}
+          {d.cue&&<p className="mute" style={{marginTop:14}}>⏰ {d.cue}, I will…</p>}
+          <div className="vote"><button className="btn full" onClick={e=>cast("full",e)}>⚡ Cast a full vote<small>{d.full}</small></button><button className="btn" onClick={e=>cast("tiny",e)}>✦ Cast a tiny vote<small>{d.tiny}</small></button></div>
+        </section>
+      </div>
     </>}
   else if(view==="map")body=<>
     <h2>The person you’re becoming</h2><p className="mute">Every vote is a permanent star. Nothing here ever fades.</p>
@@ -131,6 +137,6 @@ export default function Home(){
       <button className="btn ghost" style={{marginTop:24}} onClick={()=>{if(confirm("Delete all identities and votes on this device?")){commit({...EMPTY});setSel(null);setAdding(true);setToast(null)}}}>Reset all progress</button></>}
   return <>
     <canvas id="fx" ref={fx}/>
-    <main>{body}</main>
-    {!adding&&<nav>{[["today","Today"],["map","Map"],["journal","Journal"]].map(([k,l])=><button key={k} aria-current={view===k?"page":undefined} onClick={()=>setView(k)}>{l}</button>)}</nav>}
+    <main className={view==="today"&&!adding&&d?"wide":""}>{body}</main>
+    {!adding&&<nav>{[["today","✦","Today"],["map","◎","Map"],["journal","❝","Journal"]].map(([k,i,l])=><button key={k} aria-current={view===k?"page":undefined} onClick={()=>setView(k)}><span>{i}</span>{l}</button>)}</nav>}
   </>}
