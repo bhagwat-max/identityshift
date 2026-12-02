@@ -1,7 +1,7 @@
 "use client";
-import {useState,useEffect,useRef} from "react";
+import {useState,useEffect,useRef} from "react"; import Insights,{Legend,TINY} from "./Insights";
 
-const KEY="identityshift.v3",HUES=[215,160,35,290,350,190],NT=[523,587,659,784,880,1047,1175];
+const KEY="identityshift.v3",HUES=[215,160,265,330,190,120],NT=[523,587,659,784,880,1047,1175];
 const STARTERS=[["a reader","Read one page","Read for 20 minutes","After I pour my coffee"],["a mover","Put on your shoes","Move for 30 minutes","When I get home"],["a writer","Write one sentence","Write for 20 minutes","Before I open social media"],["a calm person","Take three slow breaths","Sit quietly for 10 minutes","When I lock my phone tonight"]];
 const EMPTY={ids:[],votes:[],xp:0,q:{},b:{},mute:false};
 const dk=t=>{const d=new Date(t);return d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate()};
@@ -33,9 +33,9 @@ function StarMap({S,big,fresh}){
     const st=S.votes.filter(v=>v.id===d.id),[px,py]=cx[k],col=`hsl(${d.h} 75% var(--L))`;
     out.push(<circle key={"h"+k} cx={px} cy={py} r={10+Math.min(st.length,30)} fill={col} opacity={.03+.14*g}/>);
     st.forEach((v,m)=>{const ang=m*2.39996+k*1.3,rad=7*Math.sqrt(m+1),x=px+Math.cos(ang)*rad,y=py+Math.sin(ang)*rad;
-      if(m>0){const pa=(m-1)*2.39996+k*1.3,pr=7*Math.sqrt(m);out.push(<line key={"l"+k+m} x1={px+Math.cos(pa)*pr} y1={py+Math.sin(pa)*pr} x2={x} y2={y} stroke={col} opacity={v.kind==="full"?.7:.28}/>)}
-      out.push(<circle key={"s"+k+m} className={fresh===v.t?"new":""} cx={x} cy={y} r={v.kind==="full"?3.6:2.1} fill={col}/>)});
-    out.push(<text key={"t"+k} x={px} y={py+4} textAnchor="middle" fontSize="11" fill="var(--mute)" style={{paintOrder:"stroke",stroke:"var(--bg)",strokeWidth:4}}>{d.name.replace(/^an? /,"")}</text>);
+      if(m>0){const pa=(m-1)*2.39996+k*1.3,pr=7*Math.sqrt(m);out.push(<line key={"l"+k+m} x1={px+Math.cos(pa)*pr} y1={py+Math.sin(pa)*pr} x2={x} y2={y} stroke={v.kind==="full"?col:TINY} opacity={v.kind==="full"?.7:.45}/>)}
+      out.push(<circle key={"s"+k+m} className={fresh===v.t?"new":""} cx={x} cy={y} r={v.kind==="full"?3.8:2.4} fill={v.kind==="full"?col:TINY}/>)});
+    out.push(<text key={"t"+k} x={px} y={py+4} textAnchor="middle" fontSize="11" fill="var(--mute)" style={{paintOrder:"stroke",stroke:"var(--bg)",strokeWidth:4}}>{d.name.replace(/^an? /,"")+" \u00b7 "+st.length}</text>);
   });
   return <svg className="map" viewBox={`-200 -${big?200:150} 400 ${big?400:300}`} role="img" aria-label={`Identity map with ${S.votes.length} stars`}>{out}</svg>}
 
@@ -84,7 +84,7 @@ export default function Home(){
     const n={...S,votes:[...S.votes,v],q:{...S.q},b:{...S.b}};
     const f=flow(n.votes),spark=Math.random()<.15,gain=Math.round((kind==="full"?25:10)*(1+Math.min(f,7)*.1)*(spark?3:1));
     n.xp+=gain;let qb=0;const q1=quest(n);if(!q0&&q1.done&&!n.q[q1.k]){n.q[q1.k]=1;qb=40;n.xp+=qb}
-    const nb=[];badges(n).forEach(x=>{if(x[2]&&!n.b[x[1]]){n.b[x[1]]=1;nb.push(x[1])}});
+    v.xp=gain+qb;v.qk=qb?q1.k:null;const nb=[];badges(n).forEach(x=>{if(x[2]&&!n.b[x[1]]){n.b[x[1]]=1;nb.push(x[1])}});
     const up=xl(n.xp)>l0;let text=msg(d,n.votes.filter(z=>z.id===d.id),v);if(spark)text="✨ Bonus spark! "+text;
     setToast({id:d.id,text,gain,qb,up,nb});setFresh(v.t);commit(n);
     burst(r.left+r.width/2,r.top+r.height/2,d.h,kind==="full"?50:24,false);
@@ -94,7 +94,11 @@ export default function Home(){
     try{navigator.vibrate?.(up?[30,50,30,50,60]:kind==="full"?[20,40,20]:12)}catch{}};
   const feel=i=>{const vs=[...S.votes];vs[vs.length-1]={...vs[vs.length-1],feel:i};commit({...S,votes:vs});setToast(null)};
 
-  if(!ready)return <main/>;
+  const undo=()=>{const l=S.votes[S.votes.length-1];if(!l)return;const q={...S.q};if(l.qk)delete q[l.qk];commit({...S,votes:S.votes.slice(0,-1),xp:Math.max(0,S.xp-(l.xp||0)),q});setToast(null)};
+const gone=id=>S.votes.filter(v=>v.id===id).reduce((a,v)=>a+(v.xp||0),0);
+const clearId=()=>{if(!d||!confirm("Clear all votes for "+d.name+"?"))return;commit({...S,votes:S.votes.filter(v=>v.id!==d.id),xp:Math.max(0,S.xp-gone(d.id))});setToast(null)};
+const delId=()=>{if(!d||!confirm("Delete "+d.name+" and all its votes?"))return;const ids=S.ids.filter(i=>i.id!==d.id);commit({...S,ids,votes:S.votes.filter(v=>v.id!==d.id),xp:Math.max(0,S.xp-gone(d.id))});setSel(ids[0]?ids[0].id:null);setToast(null);if(!ids.length)setAdding(true)};
+const resetAll=()=>{if(confirm("Delete ALL identities, votes and XP on this device?")){commit({...EMPTY});setSel(null);setAdding(true);setToast(null);setView("today")}};if(!ready)return <main/>;
   let body;
   if(adding||!d)body=<Adder S={S} add={add} cancel={()=>setAdding(false)}/>;
   else if(view==="today"){
@@ -105,26 +109,26 @@ export default function Home(){
       <div className="grid">
         <section className="stage">
           <div className="chips">{S.ids.map(i=><button key={i.id} className="chip" style={{"--h":i.h}} aria-pressed={i.id===d.id} onClick={()=>{setSel(i.id);setToast(null)}}>{i.name}</button>)}<button className="chip" onClick={()=>setAdding(true)}>+ Add</button></div>
-          <StarMap S={S} fresh={fresh}/>
+          <StarMap S={S} fresh={fresh}/><Legend/>
           <p className="mute glowline">Map glow {Math.round(gl*100)}%{gl<.5?" · cast a vote to relight it":""}</p>
         </section>
         <section className="panel">
           <h1 className="id-line">I am <i>{d.name}.</i></h1>
           <div className="tiles"><div className="tile"><b>{n}</b><span>votes</span></div><div className="tile"><b>{fl}</b><span>day flow</span></div><div className="tile"><b>{lv[0]}</b><span>stage</span></div></div>
           {lv[1]&&<><div className="bar"><b style={{width:Math.min(100,n/lv[1]*100)+"%"}}/></div><p className="mute" style={{margin:"2px 0 0"}}><span className={left<=2?"acc":""}>{left<=2?`Almost there: ${left} to go`:`${left} votes to the next stage`}</span></p></>}
-          <div className="days" aria-label="Last 14 days">{Array.from({length:14},(_,i)=>{const k=13-i,t=st.filter(v=>dk(v.t)===ago(k)),c=t.some(v=>v.kind==="full")?1:t.length?.5:0;return <span key={i} style={c?{background:`hsl(${d.h} 90% 60%)`,opacity:c}:{}}/>})}</div>
+          <div className="days" aria-label="Last 14 days">{Array.from({length:14},(_,i)=>{const k=13-i,t=st.filter(v=>dk(v.t)===ago(k)),c=t.some(v=>v.kind==="full")?1:t.length?.5:0;return <span key={i} style={c?{background:t.some(v=>v.kind==="full")?`hsl(${d.h} 90% 60%)`:TINY}:{}}/>})}</div>
           <div className={"quest"+(q.done?" done":"")}><span>{q.done?"✓ ":"Daily quest: "}{q.t}</span><b>{q.p}/{q.g} · +40 XP</b></div>
           {n>0&&!today&&!y&&y2&&<div className="note">Yesterday was quiet. One tiny vote keeps your map glowing. Never miss twice.</div>}
           {n>0&&!today&&!y&&!y2&&<div className="note">It’s been a few days. Your stars are still here. One tiny vote restarts the glow.</div>}
-          {toast&&toast.id===d.id&&<div className="toast"><p>{toast.text}</p><div className="mute" style={{marginBottom:10}}>+{toast.gain} XP{toast.qb?` · Quest done +${toast.qb}`:""}{toast.up?" · Level up!":""}{toast.nb.length?` · Badge: ${toast.nb.join(", ")}`:""}</div><div className="feel">{[["😐",1],["🙂",2],["🔥",3]].map(([e,i])=><button key={i} aria-label={"Felt "+e} onClick={()=>feel(i)}>{e}</button>)}</div></div>}
+          {toast&&toast.id===d.id&&<div className="toast"><p>{toast.text}</p><div className="mute" style={{marginBottom:10}}>+{toast.gain} XP{toast.qb?` · Quest done +${toast.qb}`:""}{toast.up?" · Level up!":""}{toast.nb.length?` · Badge: ${toast.nb.join(", ")}`:""}</div><button className="chip" style={{marginBottom:10}} onClick={undo}>{"\u21A9"} Undo this vote</button><div className="feel">{[["😐",1],["🙂",2],["🔥",3]].map(([e,i])=><button key={i} aria-label={"Felt "+e} onClick={()=>feel(i)}>{e}</button>)}</div></div>}
           {d.cue&&<p className="mute" style={{marginTop:14}}>⏰ {d.cue}, I will…</p>}
-          <div className="vote"><button className="btn full" onClick={e=>cast("full",e)}>⚡ Cast a full vote<small>{d.full}</small></button><button className="btn" onClick={e=>cast("tiny",e)}>✦ Cast a tiny vote<small>{d.tiny}</small></button></div>
+          <div className="acts"><button className="chip" onClick={undo} disabled={!S.votes.length}>{"\u21A9"} Undo last vote</button><button className="chip" onClick={clearId}>Clear votes</button><button className="chip" onClick={delId}>Delete identity</button></div><div className="vote"><button className="btn full" onClick={e=>cast("full",e)}>⚡ Cast a full vote<small>{d.full}</small></button><button className="btn" onClick={e=>cast("tiny",e)}>✦ Cast a tiny vote<small>{d.tiny}</small></button></div>
         </section>
       </div>
     </>}
-  else if(view==="map")body=<>
+  else if(view==="insights")body=<Insights S={S} onReset={resetAll}/>;else if(view==="map")body=<>
     <h2>The person you’re becoming</h2><p className="mute">Every vote is a permanent star. Nothing here ever fades.</p>
-    <StarMap S={S} big fresh={fresh}/>
+    <StarMap S={S} big fresh={fresh}/><Legend/>
     <div className="badges">{badges(S).map(b=><div key={b[1]} className={"badge"+(S.b[b[1]]?" on":"")}><span>{b[0]}</span>{b[1]}</div>)}</div>
     {S.ids.map(i=>{const n=S.votes.filter(v=>v.id===i.id).length;return <div className="row" key={i.id}><div><b>I am {i.name}</b><div className="mute">{level(n)[0]}</div></div><div className="mute">{n} votes</div></div>})}</>;
   else{
@@ -138,5 +142,5 @@ export default function Home(){
   return <>
     <canvas id="fx" ref={fx}/>
     <main className={view==="today"&&!adding&&d?"wide":""}>{body}</main>
-    {!adding&&<nav>{[["today","✦","Today"],["map","◎","Map"],["journal","❝","Journal"]].map(([k,i,l])=><button key={k} aria-current={view===k?"page":undefined} onClick={()=>setView(k)}><span>{i}</span>{l}</button>)}</nav>}
+    {!adding&&<nav>{[["today","✦","Today"],["insights","\u25a4","Insights"],["map","◎","Map"],["journal","❝","Journal"]].map(([k,i,l])=><button key={k} aria-current={view===k?"page":undefined} onClick={()=>setView(k)}><span>{i}</span>{l}</button>)}</nav>}
   </>}
