@@ -53,5 +53,5 @@ export default function Insights({S,onReset}){
       <svg className="spark" viewBox="0 0 100 24" preserveAspectRatio="none"><polyline fill="none" stroke={FC(x.i.h)} strokeWidth="2" vectorEffect="non-scaling-stroke" points={x.pts.map((p,k)=>(k/(x.pts.length-1)*100)+","+(22-p/mxp*20)).join(" ")}/></svg>
       <div className="mute" style={{fontSize:12}}>{x.fl} full, {x.ti} tiny</div>
     </div>})}
-    <button className="btn ghost" style={{marginTop:24}} onClick={onReset}>Reset all progress</button>
+    {Object.keys(S.why||{}).length>0&&<><h2 style={{fontSize:28,marginTop:18}}>What gets in the way</h2><div className="chips" style={{flexWrap:"wrap"}}>{Object.entries(Object.values(S.why).reduce((a,w)=>({...a,[w]:(a[w]||0)+1}),{})).sort((a,b)=>b[1]-a[1]).map(([w,c])=><span className="chip" key={w}>{w} x{c}</span>)}</div></>}<button className="btn ghost" style={{marginTop:24}} onClick={onReset}>Reset all progress</button>
   </>}

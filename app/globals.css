@@ -76,6 +76,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 }
 @media (max-width:380px){.tile b{font-size:24px}nav button{min-width:72px}.chip{padding:8px 12px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
 .seg{display:flex;gap:4px;padding:4px;border-radius:16px;background:var(--card);border:1px solid var(--line);margin:14px 0 10px}
 .seg button{flex:1;min-height:42px;border:0;border-radius:12px;background:none;color:var(--mute);font:600 14px var(--san);cursor:pointer}
 .seg button[aria-pressed="true"]{background:hsl(var(--h) 85% 55%/.3);color:#fff}
