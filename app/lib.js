@@ -10,14 +10,14 @@ export function wk(k){const t=Date.now()-k*864e5,m=(new Date(t).getDay()+6)%7;re
 export function restLeft(votes){const sd=t=>{const q=new Date(t);return +new Date(q.getFullYear(),q.getMonth(),q.getDate())},f=votes.length?Math.min(...votes.map(v=>v.t)):Date.now(),dw=(new Date().getDay()+6)%7,ds=Math.round((sd(Date.now())-sd(f))/864e5);let u=0;for(let k=1;k<=Math.min(dw,ds);k++){if(!has(votes,k))u++}return Math.max(0,2-u)}
 export function flow(votes){if(!votes.length)return 0;const f=Math.min(...votes.map(v=>v.t)),u={};let c=0,k=has(votes,0)?0:1;for(;k<400&&Date.now()-k*864e5>=f-864e5;k++){if(has(votes,k))c++;else{const w=wk(k);if((u[w]||0)<2)u[w]=(u[w]||0)+1;else break}}return c}
 export function glow(votes){if(!votes.length)return 1;const h=(Date.now()-votes[votes.length-1].t)/36e5;return Math.max(0,1-h/60)}
-export function stage(st){const n=st.length,days=new Set(st.map(v=>dk(v.t))).size;if(n>=21)return days>=14?["Embodied",null,2]:["Practicing",null,1];return n>=7?["Practicing",21,1]:["Curious",7,0]}
-export const badgeList=S=>{const n=S.votes.length,f=flow(S.votes);return [["⭐","First star",n>=1],["🌊","7-day flow",f>=7],["🏔️","30 stars",n>=30]]};
+export function stage(st){const n=st.length,days=new Set(st.map(v=>dk(v.t))).size;if(n>=21)return days>=14?["Strong habit",null,2]:["Growing",null,1];return n>=7?["Growing",21,1]:["Starting",7,0]}
+export const badgeList=S=>{const n=S.votes.length,f=flow(S.votes);return [["⭐","First step",n>=1],["🌊","7-day streak",f>=7],["🏔️","30 check-ins",n>=30]]};
 export function msg(d,st,v,quiet){const n=st.length,prev=st[st.length-2],gap=prev?Math.round((v.t-prev.t)/864e5):0;
-  if(quiet)return "Evidence logged. You are "+d.name+".";
-  if(n===2&&st[0].seed)return "Your first real vote. The founding star isn’t alone anymore.";
-  if(gap>=2)return "You came back. That’s the whole skill.";
-  if([3,7,14,21,50,100].includes(n))return n+" votes for being "+d.name+". That’s evidence, not intention.";
-  const pool=["You voted for who you’re becoming.","Another thread, and old ones stay.","Small, real, and on the record."];
-  if(v.kind==="tiny")pool.push("Tiny counts. It’s a real vote.");
-  if(st.slice(0,-1).some(x=>x.feel===3))pool.push("Last time this felt like fire. Chase that.");
+  if(quiet)return "Saved. You are "+d.name+".";
+  if(n===2&&st[0].seed)return "Great! Your first task is done. Your web has started.";
+  if(gap>=2)return "You came back. That is what matters.";
+  if([3,7,14,21,50,100].includes(n))return n+" check-ins as "+d.name+". Well done!";
+  const pool=["You are becoming who you want to be.","One more web thread. Old ones stay forever.","Small steps are real steps."];
+  if(v.kind==="tiny")pool.push("A small task counts too!");
+  if(st.slice(0,-1).some(x=>x.feel===3))pool.push("Last time you felt great. Keep going!");
   return pool[Math.floor(Math.random()*pool.length)]}
