@@ -1,9 +1,10 @@
 "use client";
 import {useState} from "react";
-export const TINY="#f5b942";
+import {TINY} from "./lib";
+export {TINY};
 const FC=h=>`hsl(${h} 85% 62%)`;
 const dk=t=>{const d=new Date(t);return d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate()};
-const RANGES=[["live","Live"],["week","Week"],["month","Month"],["year","Year"]];
+const RANGES=[["week","Week"],["month","Month"],["year","Year"]];
 
 export function Legend(){
   return <p className="legend"><span><i style={{background:TINY}}/>Tiny vote</span><span><i style={{background:"linear-gradient(135deg,#60a5fa,#a78bfa)"}}/>Full vote (identity color)</span></p>}
@@ -24,7 +25,7 @@ export default function Insights({S,onReset}){
   const bs=B.map(b=>({...b,v:vs.filter(v=>v.t>=b.s&&v.t<b.e)}));
   const inR=vs.filter(v=>v.t>=t0&&v.t<t1),prev=vs.filter(v=>v.t>=t0-span&&v.t<t0).length;
   const units=bs.map(b=>b.v.reduce((a,v)=>a+(v.kind==="full"?1:.55),0)),mx=Math.max(4,...units);
-  const W=340,H=170,cw=W/bs.length,bw=Math.min(26,cw*.68),fu=Math.min(16,(H-8)/mx);
+  const W=340,H=110,cw=W/bs.length,bw=Math.min(26,cw*.68),fu=Math.min(16,(H-8)/mx);
   const full=inR.filter(v=>v.kind==="full").length,tiny=inR.length-full;
   const rank=ids.map(i=>{const a=inR.filter(v=>v.id===i.id),fl=a.filter(v=>v.kind==="full").length;return {i,n:a.length,fl,ti:a.length-fl,pts:bs.map(b=>b.v.filter(v=>v.id===i.id).length)}}).filter(x=>x.n>0).sort((a,b)=>b.n-a.n);
   const peak=inR.length?label(r,bs[units.indexOf(Math.max(...units))]):"";

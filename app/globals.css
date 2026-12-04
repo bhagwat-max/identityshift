@@ -92,3 +92,12 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .chip:disabled{opacity:.4}
 nav button{min-width:64px}
+.more{margin-top:14px;border:1px solid var(--line);border-radius:16px;background:var(--card);padding:0 14px}
+.more summary{min-height:48px;display:flex;align-items:center;cursor:pointer;color:var(--mute);font-weight:600;list-style:none}
+.more summary::-webkit-details-marker{display:none}
+.more .acts{padding-bottom:14px;margin-top:0}
+.note-in{margin:0 0 10px}
+.setcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin:12px 0}
+.setcard h3{margin:0 0 6px;font:600 16px var(--san)}
+label.chip{display:inline-flex;align-items:center}
+.toast.float{position:fixed;top:calc(88px + env(safe-area-inset-top));left:12px;right:12px;max-width:536px;margin:0 auto;z-index:30;background:rgba(14,18,30,.94);box-shadow:0 12px 40px rgba(0,0,0,.55)}
